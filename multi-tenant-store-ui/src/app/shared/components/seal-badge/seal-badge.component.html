@@ -1,0 +1,11 @@
+<svg viewBox="0 0 100 100" class="h-full w-full drop-shadow-lg">
+  <defs>
+    <path [attr.id]="pathId" d="M 50,50 m -38,0 a 38,38 0 1,1 76,0 a 38,38 0 1,1 -76,0" fill="none" />
+  </defs>
+  <circle cx="50" cy="50" r="49" fill="white" />
+  <circle cx="50" cy="50" r="45" fill="none" stroke="#e2e8f0" stroke-width="0.6" />
+  <text font-size="6.4" letter-spacing="2" fill="#1e293b">
+    <textPath [attr.href]="'#' + pathId" startOffset="0%">{{ ringText }} • {{ ringText }} •</textPath>
+  </text>
+  <text x="50" y="55" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b" font-family="inherit">{{ centerText }}</text>
+</svg>

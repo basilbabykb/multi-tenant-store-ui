@@ -1,0 +1,202 @@
+@if (product(); as product) {
+  <nav class="mb-6 flex flex-wrap items-center gap-1.5 text-sm text-slate-500">
+    <a [routerLink]="['/store', tenant.slug]" class="hover:text-slate-700">Home</a>
+    <span>/</span>
+    @if (category(); as category) {
+      <a [routerLink]="['/store', tenant.slug, 'products']" [queryParams]="{ category: category.id }" class="hover:text-slate-700">{{
+        category.name
+      }}</a>
+      <span>/</span>
+    }
+    <span class="truncate text-slate-700">{{ product.title }}</span>
+  </nav>
+
+  <div class="grid grid-cols-1 gap-10 md:grid-cols-2">
+    <div class="relative aspect-square w-full max-w-md overflow-hidden rounded-2xl bg-slate-100 shadow-lg ring-1 ring-black/5">
+      @if (discountPercent() > 0) {
+        <span class="absolute left-3 top-3 z-10 rounded-full bg-rose-600 px-2.5 py-1 text-xs font-semibold text-white">
+          Save {{ discountPercent() }}%
+        </span>
+      }
+      <img
+        [src]="product.imageUrl"
+        [alt]="product.title"
+        class="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
+      />
+    </div>
+
+    <div class="flex flex-col gap-5">
+      @if (category(); as category) {
+        <p class="text-xs font-semibold uppercase tracking-wide" [style.color]="'var(--brand-primary)'">{{ category.name }}</p>
+      }
+
+      <div>
+        <h1 class="font-display text-3xl font-bold text-slate-900">{{ product.title }}</h1>
+        <p class="mt-2 text-slate-500">{{ product.description }}</p>
+      </div>
+
+      <div class="flex items-baseline gap-2">
+        @if (discountPercent() > 0) {
+          <span class="text-lg text-slate-400 line-through">{{ product.compareAtPrice | storeCurrency }}</span>
+          <span class="text-2xl font-bold text-rose-600">{{ displayPrice() | storeCurrency }}</span>
+        } @else {
+          <span class="text-2xl font-bold text-slate-900">{{ displayPrice() | storeCurrency }}</span>
+        }
+      </div>
+
+      @if (!product.inStock) {
+        <p class="text-sm font-medium text-rose-600">Out of stock</p>
+      }
+
+      <div class="flex flex-col gap-4">
+        @if (colors().length) {
+          <div class="flex flex-col gap-2">
+            <span class="text-sm font-medium text-slate-700">Color: <span class="font-normal text-slate-500">{{ selectedColor() }}</span></span>
+            <div class="flex flex-wrap gap-2">
+              @for (color of colors(); track color) {
+                <button
+                  type="button"
+                  (click)="selectedColor.set(color)"
+                  [attr.aria-label]="color"
+                  [title]="color"
+                  class="h-9 w-9 rounded-full ring-2 ring-inset transition"
+                  [style.--tw-ring-color]="selectedColor() === color ? 'var(--brand-primary)' : 'rgba(0,0,0,0.1)'"
+                  [style.background]="swatchFor(color) ?? '#e2e8f0'"
+                >
+                  @if (!swatchFor(color)) {
+                    <span class="sr-only">{{ color }}</span>
+                  }
+                </button>
+              }
+            </div>
+          </div>
+        }
+
+        @if (sizes().length) {
+          <div class="flex flex-col gap-2">
+            <span class="text-sm font-medium text-slate-700">Size</span>
+            <div class="flex flex-wrap gap-2">
+              @for (size of sizes(); track size) {
+                <button
+                  type="button"
+                  (click)="selectedSize.set(size)"
+                  class="rounded-md border px-3 py-1.5 text-sm font-medium transition"
+                  [class.border-slate-300]="selectedSize() !== size"
+                  [class.text-slate-700]="selectedSize() !== size"
+                  [class.text-white]="selectedSize() === size"
+                  [style.borderColor]="selectedSize() === size ? 'var(--brand-primary)' : undefined"
+                  [style.background]="selectedSize() === size ? 'var(--brand-primary)' : undefined"
+                >
+                  {{ size }}
+                </button>
+              }
+            </div>
+          </div>
+        }
+      </div>
+
+      @if (selectedVariant() && !selectedVariant()!.inStock) {
+        <p class="text-sm text-rose-600">This combination is currently out of stock.</p>
+      }
+
+      <div class="flex items-center gap-3 pt-1">
+        <app-quantity-stepper [quantity]="quantity()" (quantityChange)="quantity.set($event)"></app-quantity-stepper>
+        <button
+          type="button"
+          class="flex-1 px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+          [style.borderRadius]="'var(--button-radius)'"
+          [style.background]="'var(--brand-primary)'"
+          [disabled]="!product.inStock || !selectedVariant() || !selectedVariant()!.inStock"
+          (click)="addToCart()"
+        >
+          Add to Cart
+        </button>
+      </div>
+
+      @if (justAdded()) {
+        <p class="text-sm font-medium text-emerald-600">Added to cart.</p>
+      }
+
+      <div class="mt-2 grid grid-cols-3 gap-3 border-t border-slate-200 pt-5">
+        <div class="flex flex-col items-center gap-1.5 text-center">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" [style.color]="'var(--brand-primary)'">
+            <path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z" />
+            <path d="M8.5 12l2.3 2.3L15.5 9.5" />
+          </svg>
+          <p class="text-xs text-slate-500">Secure checkout</p>
+        </div>
+        <div class="flex flex-col items-center gap-1.5 text-center">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" [style.color]="'var(--brand-primary)'">
+            <path d="M2.5 6.5h11v8h-11z" />
+            <path d="M13.5 10h3.5l3 3v1.5h-6.5z" />
+            <circle cx="6.5" cy="17.5" r="1.6" />
+            <circle cx="16.5" cy="17.5" r="1.6" />
+          </svg>
+          <p class="text-xs text-slate-500">Fast delivery</p>
+        </div>
+        <div class="flex flex-col items-center gap-1.5 text-center">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" [style.color]="'var(--brand-primary)'">
+            <path d="M4 4v5h5" />
+            <path d="M5.5 14.5a7 7 0 1012.2-6" />
+          </svg>
+          <p class="text-xs text-slate-500">Easy returns</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-12">
+    <div class="flex gap-6 border-b border-slate-200">
+      <button
+        type="button"
+        (click)="activeTab.set('description')"
+        class="border-b-2 pb-3 text-sm font-semibold transition"
+        [class.border-transparent]="activeTab() !== 'description'"
+        [class.text-slate-400]="activeTab() !== 'description'"
+        [style.borderColor]="activeTab() === 'description' ? 'var(--brand-primary)' : undefined"
+        [style.color]="activeTab() === 'description' ? 'var(--brand-primary)' : undefined"
+      >
+        Description
+      </button>
+      <button
+        type="button"
+        (click)="activeTab.set('shipping')"
+        class="border-b-2 pb-3 text-sm font-semibold transition"
+        [class.border-transparent]="activeTab() !== 'shipping'"
+        [class.text-slate-400]="activeTab() !== 'shipping'"
+        [style.borderColor]="activeTab() === 'shipping' ? 'var(--brand-primary)' : undefined"
+        [style.color]="activeTab() === 'shipping' ? 'var(--brand-primary)' : undefined"
+      >
+        Shipping &amp; Returns
+      </button>
+    </div>
+
+    <div class="max-w-2xl py-6 text-sm leading-relaxed text-slate-600">
+      @if (activeTab() === 'description') {
+        <p>{{ product.description }}</p>
+      } @else {
+        <ul class="flex flex-col gap-2">
+          <li>Ships within 24 hours of your order being placed.</li>
+          <li>Free delivery is applied automatically once your cart passes the free delivery threshold.</li>
+          <li>Not quite right? Return it within 30 days for a full refund.</li>
+        </ul>
+      }
+    </div>
+  </div>
+
+  @if (relatedProducts().length) {
+    <div class="mt-12">
+      <h2 class="font-display mb-6 text-xl font-bold text-slate-900">You may also like</h2>
+      <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
+        @for (related of relatedProducts(); track related.id) {
+          <app-product-card [product]="related" [tenantSlug]="tenant.slug"></app-product-card>
+        }
+      </div>
+    </div>
+  }
+} @else {
+  <div class="flex flex-col items-center gap-3 py-16 text-center">
+    <h1 class="text-xl font-semibold text-slate-900">Product not found</h1>
+    <a [routerLink]="['/store', tenant.slug, 'products']" class="text-sm font-medium text-slate-600 underline">Back to products</a>
+  </div>
+}

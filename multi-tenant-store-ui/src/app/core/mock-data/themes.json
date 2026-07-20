@@ -1,0 +1,54 @@
+[
+  {
+    "id": "electric-blue",
+    "name": "Electric Blue",
+    "colors": {
+      "primary": "#1d4ed8",
+      "secondary": "#0f172a",
+      "accent": "#38bdf8",
+      "background": "#eef2ff"
+    },
+    "fontDisplay": "'Space Grotesk', ui-sans-serif, system-ui, sans-serif",
+    "buttonStyle": "full",
+    "layout": "tech"
+  },
+  {
+    "id": "rose-pop",
+    "name": "Rose Pop",
+    "colors": {
+      "primary": "#be185d",
+      "secondary": "#831843",
+      "accent": "#fb923c",
+      "background": "#fdf2f8"
+    },
+    "fontDisplay": "'Poppins', ui-sans-serif, system-ui, sans-serif",
+    "buttonStyle": "full",
+    "layout": "lifestyle"
+  },
+  {
+    "id": "royal-gold",
+    "name": "Royal Gold",
+    "colors": {
+      "primary": "#1a1512",
+      "secondary": "#4a0f24",
+      "accent": "#caa356",
+      "background": "#f3e6dc"
+    },
+    "fontDisplay": "'Playfair Display', ui-serif, Georgia, serif",
+    "buttonStyle": "sharp",
+    "layout": "luxury"
+  },
+  {
+    "id": "midnight-premium",
+    "name": "Midnight Premium",
+    "colors": {
+      "primary": "#111827",
+      "secondary": "#000000",
+      "accent": "#a855f7",
+      "background": "#f1f5f9"
+    },
+    "fontDisplay": "'Manrope', ui-sans-serif, system-ui, sans-serif",
+    "buttonStyle": "sharp",
+    "layout": "luxury"
+  }
+]

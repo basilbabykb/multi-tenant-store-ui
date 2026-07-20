@@ -1,0 +1,438 @@
+@switch (layout) {
+  @case ('tech') {
+    <section class="relative overflow-hidden px-6 py-16 text-white sm:px-10 sm:py-24" [style.background]="'linear-gradient(135deg, var(--brand-primary), var(--brand-secondary))'">
+      <div class="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full opacity-20 blur-3xl" [style.background]="'var(--brand-accent)'"></div>
+
+      <div class="relative z-10 grid grid-cols-1 items-center gap-10 md:grid-cols-2 md:gap-14">
+        <div class="flex flex-col gap-6">
+          <span class="inline-flex w-fit items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide">
+            New arrivals every week
+          </span>
+          <h1 class="font-display text-5xl font-bold leading-[1.05] tracking-tight sm:text-6xl">{{ tenant.name }}</h1>
+          <p class="max-w-md text-lg text-white/75">{{ tenant.tagline }}</p>
+          <div class="flex flex-wrap gap-3 pt-2">
+            <a
+              [routerLink]="['/store', tenant.slug, 'products']"
+              class="bg-white px-6 py-3 text-sm font-semibold text-slate-900 transition hover:opacity-90"
+              [style.borderRadius]="'var(--button-radius)'"
+            >
+              Shop All Products
+            </a>
+            <a
+              href="#categories"
+              class="border border-white/30 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/10"
+              [style.borderRadius]="'var(--button-radius)'"
+            >
+              Browse Categories
+            </a>
+          </div>
+          <div class="flex flex-wrap gap-x-6 gap-y-3 pt-2">
+            @for (spec of specHighlights; track spec.label) {
+              <div class="flex items-center gap-2 text-sm text-white/80">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 shrink-0">
+                  @switch (spec.icon) {
+                    @case ('shield') {
+                      <path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z" />
+                      <path d="M8.5 12l2.3 2.3L15.5 9.5" />
+                    }
+                    @case ('truck') {
+                      <path d="M2.5 6.5h11v8h-11z" />
+                      <path d="M13.5 10h3.5l3 3v1.5h-6.5z" />
+                      <circle cx="6.5" cy="17.5" r="1.6" />
+                      <circle cx="16.5" cy="17.5" r="1.6" />
+                    }
+                    @case ('card') {
+                      <rect x="3" y="6" width="18" height="12" rx="2" />
+                      <path d="M3 10h18" />
+                    }
+                  }
+                </svg>
+                {{ spec.label }}
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="relative aspect-[4/3] w-full overflow-hidden rounded-2xl shadow-2xl">
+          <img [src]="heroImageUrl" alt="" class="h-full w-full object-cover" />
+        </div>
+      </div>
+    </section>
+  }
+  @case ('lifestyle') {
+    <section class="relative overflow-hidden rounded-3xl">
+      <div class="aspect-[4/5] w-full sm:aspect-[16/9]">
+        <img [src]="heroImageUrl" alt="" class="h-full w-full object-cover" />
+      </div>
+      <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent"></div>
+      <div class="absolute inset-x-0 bottom-0 flex flex-col gap-4 p-6 text-white sm:p-10">
+        <span class="inline-flex w-fit items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold uppercase tracking-wide backdrop-blur">
+          New arrivals every week
+        </span>
+        <h1 class="font-display text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl">{{ tenant.name }}</h1>
+        <p class="max-w-md text-white/85">{{ tenant.tagline }}</p>
+        <div class="flex flex-wrap items-center gap-5 pt-2">
+          <a
+            [routerLink]="['/store', tenant.slug, 'products']"
+            class="bg-white px-6 py-3 text-sm font-semibold text-slate-900 transition hover:opacity-90"
+            [style.borderRadius]="'var(--button-radius)'"
+          >
+            Shop All Products
+          </a>
+          <div class="flex items-center gap-3">
+            <div class="flex -space-x-2">
+              @for (initial of ['A', 'M', 'P', 'S']; track initial) {
+                <div class="flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-white/20 text-[10px] font-semibold text-white">
+                  {{ initial }}
+                </div>
+              }
+            </div>
+            <p class="text-sm text-white/85"><span class="font-semibold text-white">{{ reviewCount }}+</span> happy customers</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  }
+  @default {
+    <section class="relative overflow-hidden rounded-3xl px-6 py-8 sm:px-10 sm:py-14" [style.background]="'var(--brand-background)'">
+      <div class="relative z-10 grid grid-cols-1 items-center gap-10 md:grid-cols-2 md:gap-14">
+        <div class="flex flex-col gap-6">
+          <span
+            class="inline-flex w-fit items-center gap-2 px-3 py-1 text-xs font-semibold uppercase tracking-wide"
+            [style.borderRadius]="'var(--button-radius)'"
+            [style.background]="'color-mix(in srgb, var(--brand-primary) 12%, transparent)'"
+            [style.color]="'var(--brand-primary)'"
+          >
+            New arrivals every week
+          </span>
+          <h1 class="font-display text-5xl font-bold leading-[1.05] tracking-tight text-slate-900 sm:text-6xl">{{ tenant.name }}</h1>
+          <p class="max-w-md text-lg text-slate-500">{{ tenant.tagline }}</p>
+          <div class="flex flex-wrap gap-3 pt-2">
+            <a
+              [routerLink]="['/store', tenant.slug, 'products']"
+              class="px-6 py-3 text-sm font-semibold text-white transition hover:opacity-90"
+              [style.borderRadius]="'var(--button-radius)'"
+              [style.background]="'var(--brand-primary)'"
+            >
+              Shop All Products
+            </a>
+            <a
+              href="#categories"
+              class="border border-slate-300 px-6 py-3 text-sm font-semibold text-slate-700 transition hover:border-slate-400"
+              [style.borderRadius]="'var(--button-radius)'"
+            >
+              Browse Categories
+            </a>
+          </div>
+
+          <div class="flex items-center gap-3 pt-2">
+            <div class="flex -space-x-2">
+              @for (initial of ['A', 'M', 'P', 'S']; track initial) {
+                <div
+                  class="flex h-7 w-7 items-center justify-center rounded-full border-2 border-white text-[10px] font-semibold text-white"
+                  [style.background]="'var(--brand-primary)'"
+                >
+                  {{ initial }}
+                </div>
+              }
+            </div>
+            <p class="text-sm text-slate-500"><span class="font-semibold text-slate-900">{{ reviewCount }}+</span> happy customers</p>
+          </div>
+        </div>
+
+        <div class="relative">
+          <div class="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-slate-100 shadow-xl ring-1 ring-black/5">
+            <img [src]="heroImageUrl" alt="" class="h-full w-full object-cover" />
+          </div>
+
+          <div class="absolute -top-4 -right-4 h-20 w-20 sm:h-24 sm:w-24">
+            <app-seal-badge [ringText]="tenant.name" centerText="EST."></app-seal-badge>
+          </div>
+
+          <div class="absolute -bottom-5 left-5 flex items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-lg">
+            <div class="flex" [style.color]="'var(--brand-accent)'">
+              @for (star of [1, 2, 3, 4, 5]; track star) {
+                <svg viewBox="0 0 20 20" fill="currentColor" class="h-4 w-4">
+                  <path d="M10 1.5l2.6 5.27 5.82.85-4.21 4.1 1 5.8L10 14.9l-5.21 2.62 1-5.8-4.21-4.1 5.82-.85z" />
+                </svg>
+              }
+            </div>
+            <div class="text-sm leading-tight">
+              <p class="font-bold text-slate-900">{{ rating }} rating</p>
+              <p class="text-slate-500">{{ reviewCount }}+ reviews</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  }
+}
+
+<section class="my-14 grid grid-cols-2 gap-4 sm:grid-cols-4">
+  <div class="flex flex-col items-center gap-3 p-2 text-center">
+    <div
+      class="flex h-11 w-11 items-center justify-center bg-slate-100"
+      [class.rounded-full]="layout !== 'tech'"
+      [class.rounded-xl]="layout === 'tech'"
+      [style.color]="'var(--brand-primary)'"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5">
+        <path d="M2.5 6.5h11v8h-11z" />
+        <path d="M13.5 10h3.5l3 3v1.5h-6.5z" />
+        <circle cx="6.5" cy="17.5" r="1.6" />
+        <circle cx="16.5" cy="17.5" r="1.6" />
+      </svg>
+    </div>
+    <p class="text-sm font-semibold text-slate-900">Free delivery</p>
+    <p class="text-xs text-slate-500">On orders over {{ freeDeliveryThreshold | storeCurrency }}</p>
+  </div>
+  <div class="flex flex-col items-center gap-3 p-2 text-center">
+    <div
+      class="flex h-11 w-11 items-center justify-center bg-slate-100"
+      [class.rounded-full]="layout !== 'tech'"
+      [class.rounded-xl]="layout === 'tech'"
+      [style.color]="'var(--brand-primary)'"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5">
+        <path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z" />
+        <path d="M8.5 12l2.3 2.3L15.5 9.5" />
+      </svg>
+    </div>
+    <p class="text-sm font-semibold text-slate-900">Secure checkout</p>
+    <p class="text-xs text-slate-500">Payments are encrypted</p>
+  </div>
+  <div class="flex flex-col items-center gap-3 p-2 text-center">
+    <div
+      class="flex h-11 w-11 items-center justify-center bg-slate-100"
+      [class.rounded-full]="layout !== 'tech'"
+      [class.rounded-xl]="layout === 'tech'"
+      [style.color]="'var(--brand-primary)'"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5">
+        <path d="M4 4v5h5" />
+        <path d="M5.5 14.5a7 7 0 1012.2-6" />
+      </svg>
+    </div>
+    <p class="text-sm font-semibold text-slate-900">Easy returns</p>
+    <p class="text-xs text-slate-500">30-day return window</p>
+  </div>
+  <div class="flex flex-col items-center gap-3 p-2 text-center">
+    <div
+      class="flex h-11 w-11 items-center justify-center bg-slate-100"
+      [class.rounded-full]="layout !== 'tech'"
+      [class.rounded-xl]="layout === 'tech'"
+      [style.color]="'var(--brand-primary)'"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5">
+        <path d="M4 13a8 8 0 0116 0" />
+        <rect x="2.5" y="13" width="4" height="6" rx="1.2" />
+        <rect x="17.5" y="13" width="4" height="6" rx="1.2" />
+      </svg>
+    </div>
+    <p class="text-sm font-semibold text-slate-900">Dedicated support</p>
+    <p class="text-xs text-slate-500">We're here to help</p>
+  </div>
+</section>
+
+<section class="my-10 overflow-hidden border-y border-slate-200 py-3">
+  <div class="flex w-max animate-marquee gap-8 whitespace-nowrap">
+    @for (message of marqueeItems; track $index) {
+      <span class="flex items-center gap-8 text-sm font-medium text-slate-500">
+        {{ message }}
+        <span class="h-1 w-1 rounded-full bg-slate-300"></span>
+      </span>
+    }
+  </div>
+</section>
+
+@if (categories.length) {
+  <section id="categories" class="scroll-mt-6 py-6">
+    <div class="mb-6 flex items-end justify-between">
+      <div>
+        <p class="text-sm font-semibold uppercase tracking-wide" [style.color]="'var(--brand-primary)'">Collection</p>
+        <h2 class="font-display text-2xl font-bold text-slate-900">Shop by Category</h2>
+      </div>
+      <a [routerLink]="['/store', tenant.slug, 'products']" class="text-sm font-semibold text-slate-600 hover:text-slate-900">View all &rarr;</a>
+    </div>
+
+    @switch (layout) {
+      @case ('tech') {
+        <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          @for (category of categories; track category.id) {
+            <a
+              [routerLink]="['/store', tenant.slug, 'products']"
+              [queryParams]="{ category: category.id }"
+              class="group relative aspect-square overflow-hidden rounded-xl"
+            >
+              <img
+                [src]="category.imageUrl"
+                [alt]="category.name"
+                loading="lazy"
+                class="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent"></div>
+              <div class="absolute inset-x-0 bottom-0 p-3 text-white">
+                <p class="font-display text-base font-bold">{{ category.name }}</p>
+                <p class="text-xs text-white/80">{{ countInCategory(category) }} items</p>
+              </div>
+            </a>
+          }
+        </div>
+      }
+      @case ('lifestyle') {
+        <div class="grid grid-cols-2 gap-4">
+          @for (category of categories; track category.id) {
+            <a
+              [routerLink]="['/store', tenant.slug, 'products']"
+              [queryParams]="{ category: category.id }"
+              class="group relative aspect-[3/4] overflow-hidden rounded-2xl"
+            >
+              <img
+                [src]="category.imageUrl"
+                [alt]="category.name"
+                loading="lazy"
+                class="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent"></div>
+              <div class="absolute inset-x-0 bottom-0 p-4 text-white">
+                <p class="font-display text-lg font-bold">{{ category.name }}</p>
+                <p class="text-sm text-white/80">{{ countInCategory(category) }} items</p>
+              </div>
+            </a>
+          }
+        </div>
+      }
+      @default {
+        <div class="grid grid-cols-2 gap-6 sm:grid-cols-4">
+          @for (category of categories; track category.id) {
+            <a
+              [routerLink]="['/store', tenant.slug, 'products']"
+              [queryParams]="{ category: category.id }"
+              class="group flex flex-col items-center gap-3 text-center"
+            >
+              <div
+                class="relative aspect-square w-full max-w-[9rem] overflow-hidden rounded-full ring-1 ring-slate-200 transition-all group-hover:ring-2"
+                [style.background]="'var(--brand-background, #f1f5f9)'"
+                [style.--tw-ring-color]="'var(--brand-primary)'"
+              >
+                <img
+                  [src]="category.imageUrl"
+                  [alt]="category.name"
+                  loading="lazy"
+                  class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                />
+              </div>
+              <div>
+                <p class="font-medium text-slate-900">{{ category.name }}</p>
+                <p class="text-xs text-slate-500">{{ countInCategory(category) }} items</p>
+              </div>
+            </a>
+          }
+        </div>
+      }
+    }
+  </section>
+}
+
+@if (featuredProducts.length) {
+  <section class="my-6 rounded-3xl px-6 py-8 sm:px-8" [style.background]="'var(--brand-background)'">
+    <div class="mb-6 flex items-end justify-between">
+      <div>
+        <p class="text-sm font-semibold uppercase tracking-wide" [style.color]="'var(--brand-primary)'">Trending now</p>
+        <h2 class="font-display text-2xl font-bold text-slate-900">Bestsellers</h2>
+      </div>
+      <a [routerLink]="['/store', tenant.slug, 'products']" class="text-sm font-semibold text-slate-600 hover:underline"> View all &rarr; </a>
+    </div>
+    <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
+      @for (product of featuredProducts; track product.id) {
+        <app-product-card [product]="product" [tenantSlug]="tenant.slug"></app-product-card>
+      }
+    </div>
+  </section>
+}
+
+@if (layout === 'lifestyle' && instagramImages.length) {
+  <section class="py-6">
+    <div class="mb-6 text-center">
+      <p class="text-sm font-semibold uppercase tracking-wide" [style.color]="'var(--brand-primary)'">Community</p>
+      <h2 class="font-display text-2xl font-bold text-slate-900">As Seen On Instagram</h2>
+    </div>
+    <div class="grid grid-cols-3 gap-2 sm:grid-cols-6">
+      @for (image of instagramImages; track image) {
+        <div class="aspect-square overflow-hidden rounded-lg bg-slate-100">
+          <img [src]="image" alt="" loading="lazy" class="h-full w-full object-cover transition-transform duration-300 hover:scale-105" />
+        </div>
+      }
+    </div>
+  </section>
+}
+
+<section
+  class="my-6 flex flex-col items-center justify-between gap-4 rounded-2xl px-6 py-5 text-white sm:flex-row"
+  [style.background]="'var(--brand-primary)'"
+>
+  <div class="flex items-center gap-3">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6 shrink-0">
+      <path d="M2.5 6.5h11v8h-11z" />
+      <path d="M13.5 10h3.5l3 3v1.5h-6.5z" />
+      <circle cx="6.5" cy="17.5" r="1.6" />
+      <circle cx="16.5" cy="17.5" r="1.6" />
+    </svg>
+    <p class="text-sm font-medium">Free delivery on all orders over {{ freeDeliveryThreshold | storeCurrency }} this week.</p>
+  </div>
+  <a
+    [routerLink]="['/store', tenant.slug, 'products']"
+    class="shrink-0 bg-white px-5 py-2 text-sm font-semibold transition hover:opacity-90"
+    [style.borderRadius]="'var(--button-radius)'"
+    [style.color]="'var(--brand-primary)'"
+  >
+    Shop the deal
+  </a>
+</section>
+
+<section class="py-6">
+  <div class="mb-6 flex items-end justify-between">
+    <h2 class="font-display text-2xl font-bold text-slate-900">All Products</h2>
+  </div>
+  <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+    @for (product of products; track product.id) {
+      <app-product-card [product]="product" [tenantSlug]="tenant.slug"></app-product-card>
+    }
+  </div>
+</section>
+
+@if (testimonial) {
+  <section class="my-10 flex flex-col items-center gap-4 py-6 text-center">
+    <p class="text-xs font-semibold uppercase tracking-widest text-slate-400">Quote of the week</p>
+    <p class="font-display max-w-2xl text-2xl font-medium leading-snug text-slate-800">&ldquo;{{ testimonial.quote }}&rdquo;</p>
+    <p class="text-sm text-slate-500">{{ testimonial.author }}</p>
+  </section>
+}
+
+<section class="relative my-6 overflow-hidden rounded-2xl px-8 py-12 text-center text-white" [style.background]="'var(--brand-primary)'">
+  <h2 class="font-display text-2xl font-bold">Stay in the loop</h2>
+  <p class="mx-auto mt-2 max-w-md text-white/85">Get new arrivals and offers from {{ tenant.name }} straight to your inbox.</p>
+
+  @if (!subscribed()) {
+    <form class="mx-auto mt-6 flex max-w-md flex-col gap-3 sm:flex-row" (submit)="$event.preventDefault(); subscribeToNewsletter()">
+      <input
+        type="email"
+        required
+        placeholder="you@example.com"
+        [ngModel]="newsletterEmail()"
+        (ngModelChange)="newsletterEmail.set($event)"
+        name="newsletterEmail"
+        class="flex-1 rounded-full px-4 py-2.5 text-sm text-slate-900 focus:outline-none"
+      />
+      <button
+        type="submit"
+        class="bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800"
+        [style.borderRadius]="'var(--button-radius)'"
+      >
+        Subscribe
+      </button>
+    </form>
+  } @else {
+    <p class="mt-6 text-sm font-medium">Thanks for subscribing — watch your inbox for updates.</p>
+  }
+</section>

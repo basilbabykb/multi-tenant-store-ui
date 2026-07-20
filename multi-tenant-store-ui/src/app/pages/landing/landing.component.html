@@ -1,0 +1,26 @@
+<div class="mx-auto flex min-h-screen max-w-4xl flex-col items-center justify-center gap-8 px-4 py-16 text-center">
+  <div>
+    <h1 class="font-display text-3xl font-bold text-slate-900">Demo Stores</h1>
+    <p class="mt-2 text-slate-500">
+      Each store below simulates its own subdomain (e.g. <code class="rounded bg-slate-100 px-1.5 py-0.5">aurora-electronics.yourdomain.com</code>)
+      via <code class="rounded bg-slate-100 px-1.5 py-0.5">/store/&#123;slug&#125;</code> for local development.
+    </p>
+  </div>
+
+  <div class="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    @for (tenant of tenants; track tenant.id) {
+      <a
+        [routerLink]="['/store', tenant.slug]"
+        class="flex flex-col items-center gap-3 rounded-2xl border border-slate-200 bg-white p-6 text-center transition hover:-translate-y-1 hover:shadow-lg"
+      >
+        <div class="h-16 w-16">
+          <app-placeholder-image [seed]="tenant.name" [themeColors]="themeColorsFor(tenant)"></app-placeholder-image>
+        </div>
+        <div>
+          <p class="font-display font-bold text-slate-900">{{ tenant.name }}</p>
+          <p class="text-sm text-slate-500">{{ tenant.tagline }}</p>
+        </div>
+      </a>
+    }
+  </div>
+</div>

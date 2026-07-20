@@ -1,0 +1,46 @@
+<a
+  [routerLink]="['/store', tenantSlug, 'products', product.id]"
+  class="group flex h-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white transition-shadow duration-200 hover:shadow-md"
+>
+  <div class="relative aspect-square w-full overflow-hidden bg-slate-100">
+    @if (onSale()) {
+      <span class="absolute left-2 top-2 z-10 rounded-full bg-emerald-600 px-2 py-0.5 text-xs font-semibold text-white">Sale</span>
+    }
+
+    <img
+      [src]="product.imageUrl"
+      [alt]="product.title"
+      loading="lazy"
+      class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+    />
+
+    @if (product.inStock) {
+      <button
+        type="button"
+        (click)="quickAdd($event)"
+        class="absolute inset-x-0 bottom-0 translate-y-full bg-slate-900/90 py-2.5 text-xs font-semibold uppercase tracking-wide text-white transition-transform duration-200 group-hover:translate-y-0"
+      >
+        {{ justAdded() ? 'Added ✓' : quickAddVariant() ? 'Add to Cart' : 'View Options' }}
+      </button>
+    }
+  </div>
+  <div class="flex flex-1 flex-col gap-1 p-4">
+    <h3 class="text-sm font-medium text-slate-800">{{ product.title }}</h3>
+    <div class="mt-auto flex items-center justify-between gap-2 pt-2">
+      <span class="flex items-baseline gap-1.5">
+        @if (showFromPrefix()) {
+          <span class="text-xs text-slate-500">From</span>
+        }
+        @if (onSale()) {
+          <span class="text-xs text-slate-400 line-through">{{ product.compareAtPrice | storeCurrency }}</span>
+          <span class="text-sm font-semibold text-rose-600">{{ minPrice() | storeCurrency }}</span>
+        } @else {
+          <span class="text-sm font-semibold text-slate-900">{{ minPrice() | storeCurrency }}</span>
+        }
+      </span>
+      @if (!product.inStock) {
+        <span class="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-500">Out of stock</span>
+      }
+    </div>
+  </div>
+</a>

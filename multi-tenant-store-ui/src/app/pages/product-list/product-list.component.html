@@ -1,0 +1,106 @@
+<div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <h1 class="font-display text-2xl font-bold text-slate-900">Products</h1>
+    <p class="mt-1 text-sm text-slate-500">{{ products().length }} {{ products().length === 1 ? 'product' : 'products' }}</p>
+  </div>
+
+  <div class="flex flex-wrap items-center gap-3">
+    <div class="relative">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400">
+        <circle cx="11" cy="11" r="7" />
+        <path d="M21 21l-4.3-4.3" stroke-linecap="round" />
+      </svg>
+      <input
+        type="search"
+        [ngModel]="searchTerm()"
+        (ngModelChange)="searchTerm.set($event)"
+        placeholder="Search products..."
+        class="w-full rounded-md border border-slate-300 py-1.5 pl-9 pr-3 text-sm focus:border-slate-500 focus:outline-none sm:w-56"
+      />
+    </div>
+
+    <select
+      [ngModel]="sortBy()"
+      (ngModelChange)="sortBy.set($event)"
+      class="rounded-md border border-slate-300 py-1.5 pl-3 pr-8 text-sm text-slate-700 focus:border-slate-500 focus:outline-none"
+    >
+      <option value="featured">Featured</option>
+      <option value="price-asc">Price: Low to High</option>
+      <option value="price-desc">Price: High to Low</option>
+      <option value="name-asc">Name: A to Z</option>
+    </select>
+  </div>
+</div>
+
+<div class="mb-6 flex flex-wrap items-center gap-2">
+  <button
+    type="button"
+    (click)="selectCategory(null)"
+    class="px-3.5 py-1.5 text-sm font-medium transition"
+    [style.borderRadius]="'var(--button-radius)'"
+    [style.background]="selectedCategoryId() === null ? 'var(--brand-primary)' : '#f1f5f9'"
+    [style.color]="selectedCategoryId() === null ? '#ffffff' : '#334155'"
+  >
+    All
+  </button>
+  @for (category of browseCategories; track category.id) {
+    <button
+      type="button"
+      (click)="selectCategory(category.id)"
+      class="px-3.5 py-1.5 text-sm font-medium transition"
+      [style.borderRadius]="'var(--button-radius)'"
+      [style.background]="selectedCategoryId() === category.id ? 'var(--brand-primary)' : '#f1f5f9'"
+      [style.color]="selectedCategoryId() === category.id ? '#ffffff' : '#334155'"
+    >
+      {{ category.name }}
+      <span class="opacity-70">({{ countInCategory(category.id) }})</span>
+    </button>
+  }
+
+  <label class="ml-2 flex items-center gap-2 text-sm text-slate-600">
+    <input type="checkbox" [ngModel]="inStockOnly()" (ngModelChange)="inStockOnly.set($event)" class="rounded border-slate-300" />
+    In stock only
+  </label>
+</div>
+
+@if (searchTerm() || selectedCategoryId() || inStockOnly()) {
+  <div class="mb-6 flex flex-wrap items-center gap-2 text-sm">
+    <span class="text-slate-400">Filters:</span>
+    @if (searchTerm()) {
+      <button type="button" (click)="clearSearch()" class="flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-slate-700 hover:bg-slate-200">
+        "{{ searchTerm() }}" <span aria-hidden="true">&times;</span>
+      </button>
+    }
+    @if (selectedCategoryName(); as categoryName) {
+      <button type="button" (click)="selectCategory(null)" class="flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-slate-700 hover:bg-slate-200">
+        {{ categoryName }} <span aria-hidden="true">&times;</span>
+      </button>
+    }
+    @if (inStockOnly()) {
+      <button type="button" (click)="inStockOnly.set(false)" class="flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-slate-700 hover:bg-slate-200">
+        In stock only <span aria-hidden="true">&times;</span>
+      </button>
+    }
+    <button type="button" (click)="clearAllFilters()" class="font-medium text-slate-500 underline hover:text-slate-700">Clear all</button>
+  </div>
+}
+
+@if (products().length) {
+  <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+    @for (product of products(); track product.id) {
+      <app-product-card [product]="product" [tenantSlug]="tenant.slug"></app-product-card>
+    }
+  </div>
+} @else {
+  <app-empty-state title="No products found" message="Try a different search term, category, or clear your filters.">
+    <button
+      type="button"
+      (click)="clearAllFilters()"
+      class="mt-2 px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90"
+      [style.borderRadius]="'var(--button-radius)'"
+      [style.background]="'var(--brand-primary)'"
+    >
+      Clear filters
+    </button>
+  </app-empty-state>
+}

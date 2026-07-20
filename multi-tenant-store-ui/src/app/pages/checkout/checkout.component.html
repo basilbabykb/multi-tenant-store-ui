@@ -1,0 +1,290 @@
+@if (cartService.cartItems().length) {
+  <nav class="mb-6 flex items-center gap-1.5 text-sm text-slate-500">
+    <a [routerLink]="['/store', tenant.slug, 'cart']" class="hover:text-slate-700">Cart</a>
+    <span>/</span>
+    <span class="text-slate-700">Checkout</span>
+  </nav>
+
+  <div class="grid grid-cols-1 gap-8 md:grid-cols-[1fr_360px]">
+    <form class="flex flex-col gap-6 rounded-xl border border-slate-200 bg-white p-6" (submit)="$event.preventDefault(); submit()" novalidate>
+      <div>
+        <h2 class="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-400">Contact details</h2>
+        <div class="flex flex-col gap-4">
+          <label class="flex flex-col gap-1 text-sm">
+            <span class="font-medium text-slate-700">Full name</span>
+            <input
+              type="text"
+              [ngModel]="customerName()"
+              (ngModelChange)="customerName.set($event)"
+              name="customerName"
+              class="rounded-md border px-3 py-2 focus:outline-none"
+              [class.border-slate-300]="!(attemptedSubmit() && !customerName().trim())"
+              [class.border-rose-400]="attemptedSubmit() && !customerName().trim()"
+            />
+            @if (attemptedSubmit() && !customerName().trim()) {
+              <span class="text-xs text-rose-600">Please enter your name.</span>
+            }
+          </label>
+
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <label class="flex flex-col gap-1 text-sm">
+              <span class="font-medium text-slate-700">Email</span>
+              <input
+                type="email"
+                [ngModel]="customerEmail()"
+                (ngModelChange)="customerEmail.set($event)"
+                name="customerEmail"
+                placeholder="you@example.com"
+                class="rounded-md border px-3 py-2 focus:outline-none"
+                [class.border-slate-300]="!(attemptedSubmit() && emailInvalid())"
+                [class.border-rose-400]="attemptedSubmit() && emailInvalid()"
+              />
+              @if (attemptedSubmit() && emailInvalid()) {
+                <span class="text-xs text-rose-600">Please enter a valid email address.</span>
+              }
+            </label>
+
+            <label class="flex flex-col gap-1 text-sm">
+              <span class="font-medium text-slate-700">Phone number</span>
+              <input
+                type="tel"
+                [ngModel]="customerPhone()"
+                (ngModelChange)="customerPhone.set($event)"
+                name="customerPhone"
+                class="rounded-md border px-3 py-2 focus:outline-none"
+                [class.border-slate-300]="!(attemptedSubmit() && !customerPhone().trim())"
+                [class.border-rose-400]="attemptedSubmit() && !customerPhone().trim()"
+              />
+              @if (attemptedSubmit() && !customerPhone().trim()) {
+                <span class="text-xs text-rose-600">Please enter your phone number.</span>
+              }
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-400">Fulfillment</h2>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <button
+            type="button"
+            (click)="fulfillmentMethod.set('delivery')"
+            class="flex items-start gap-3 rounded-lg border p-4 text-left transition"
+            [style.borderColor]="fulfillmentMethod() === 'delivery' ? 'var(--brand-primary)' : undefined"
+            [style.background]="fulfillmentMethod() === 'delivery' ? 'color-mix(in srgb, var(--brand-primary) 6%, white)' : undefined"
+            [class.border-slate-200]="fulfillmentMethod() !== 'delivery'"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="mt-0.5 h-5 w-5 shrink-0" [style.color]="'var(--brand-primary)'">
+              <path d="M2.5 6.5h11v8h-11z" />
+              <path d="M13.5 10h3.5l3 3v1.5h-6.5z" />
+              <circle cx="6.5" cy="17.5" r="1.6" />
+              <circle cx="16.5" cy="17.5" r="1.6" />
+            </svg>
+            <div>
+              <p class="text-sm font-semibold text-slate-900">Delivery</p>
+              <p class="text-xs text-slate-500">Flat fee: {{ flatDeliveryFee | storeCurrency }}</p>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            (click)="fulfillmentMethod.set('collection')"
+            class="flex items-start gap-3 rounded-lg border p-4 text-left transition"
+            [style.borderColor]="fulfillmentMethod() === 'collection' ? 'var(--brand-primary)' : undefined"
+            [style.background]="fulfillmentMethod() === 'collection' ? 'color-mix(in srgb, var(--brand-primary) 6%, white)' : undefined"
+            [class.border-slate-200]="fulfillmentMethod() !== 'collection'"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="mt-0.5 h-5 w-5 shrink-0" [style.color]="'var(--brand-primary)'">
+              <path d="M3 9.5L12 4l9 5.5" />
+              <path d="M5 9.5V19a1 1 0 001 1h12a1 1 0 001-1V9.5" />
+              <path d="M9.5 20v-5.5h5V20" />
+            </svg>
+            <div>
+              <p class="text-sm font-semibold text-slate-900">Collection</p>
+              <p class="text-xs text-slate-500">Free — pick up in store</p>
+            </div>
+          </button>
+        </div>
+
+        @if (fulfillmentMethod() === 'delivery') {
+          <div class="mt-4 flex flex-col gap-4">
+            <div class="flex flex-col gap-1 text-sm">
+              <span class="font-medium text-slate-700">Postcode</span>
+              <div class="flex gap-2">
+                <input
+                  type="text"
+                  [ngModel]="postcode()"
+                  (ngModelChange)="postcode.set($event); postcodeFound.set(false)"
+                  name="postcode"
+                  placeholder="e.g. SW1A 1AA"
+                  class="w-40 rounded-md border px-3 py-2 uppercase focus:outline-none"
+                  [class.border-slate-300]="!(attemptedSubmit() && !postcode().trim())"
+                  [class.border-rose-400]="attemptedSubmit() && !postcode().trim()"
+                />
+                <button
+                  type="button"
+                  (click)="findAddress()"
+                  [disabled]="isLookingUpPostcode() || !postcode().trim()"
+                  class="shrink-0 border px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-40"
+                  [style.borderColor]="'var(--brand-primary)'"
+                  [style.color]="'var(--brand-primary)'"
+                >
+                  {{ isLookingUpPostcode() ? 'Finding...' : 'Find address' }}
+                </button>
+              </div>
+              @if (postcodeLookupError()) {
+                <span class="text-xs text-rose-600">{{ postcodeLookupError() }}</span>
+              } @else if (postcodeFound()) {
+                <span class="text-xs text-emerald-600">Postcode found — town and county filled in below.</span>
+              } @else if (attemptedSubmit() && !postcode().trim()) {
+                <span class="text-xs text-rose-600">Please enter a postcode.</span>
+              }
+            </div>
+
+            <label class="flex flex-col gap-1 text-sm">
+              <span class="font-medium text-slate-700">Address line 1</span>
+              <input
+                type="text"
+                [ngModel]="addressLine1()"
+                (ngModelChange)="addressLine1.set($event)"
+                name="addressLine1"
+                placeholder="House number and street"
+                class="rounded-md border px-3 py-2 focus:outline-none"
+                [class.border-slate-300]="!(attemptedSubmit() && !addressLine1().trim())"
+                [class.border-rose-400]="attemptedSubmit() && !addressLine1().trim()"
+              />
+              @if (attemptedSubmit() && !addressLine1().trim()) {
+                <span class="text-xs text-rose-600">Please enter your address.</span>
+              }
+            </label>
+
+            <label class="flex flex-col gap-1 text-sm">
+              <span class="font-medium text-slate-700">Address line 2 <span class="font-normal text-slate-400">(optional)</span></span>
+              <input
+                type="text"
+                [ngModel]="addressLine2()"
+                (ngModelChange)="addressLine2.set($event)"
+                name="addressLine2"
+                placeholder="Flat, apartment, etc."
+                class="rounded-md border border-slate-300 px-3 py-2 focus:outline-none"
+              />
+            </label>
+
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <label class="flex flex-col gap-1 text-sm">
+                <span class="font-medium text-slate-700">Town / City</span>
+                <input
+                  type="text"
+                  [ngModel]="city()"
+                  (ngModelChange)="city.set($event)"
+                  name="city"
+                  class="rounded-md border px-3 py-2 focus:outline-none"
+                  [class.border-slate-300]="!(attemptedSubmit() && !city().trim())"
+                  [class.border-rose-400]="attemptedSubmit() && !city().trim()"
+                />
+                @if (attemptedSubmit() && !city().trim()) {
+                  <span class="text-xs text-rose-600">Please enter a town or city.</span>
+                }
+              </label>
+
+              <label class="flex flex-col gap-1 text-sm">
+                <span class="font-medium text-slate-700">County <span class="font-normal text-slate-400">(optional)</span></span>
+                <input
+                  type="text"
+                  [ngModel]="county()"
+                  (ngModelChange)="county.set($event)"
+                  name="county"
+                  class="rounded-md border border-slate-300 px-3 py-2 focus:outline-none"
+                />
+              </label>
+            </div>
+          </div>
+        }
+      </div>
+
+      <div>
+        <h2 class="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-400">Payment</h2>
+
+        @if (stripeError()) {
+          <p class="rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-700">
+            Payment form unavailable ({{ stripeError() }}). Add your Stripe test publishable key in
+            <code class="rounded bg-amber-100 px-1">stripe.config.ts</code> to enable it.
+          </p>
+        } @else if (!stripeReady()) {
+          <div class="h-11 animate-pulse rounded-md bg-slate-100"></div>
+        }
+
+        <div #paymentElementRef [class.hidden]="!stripeReady()"></div>
+
+        @if (paymentError()) {
+          <p class="mt-2 text-xs text-rose-600">{{ paymentError() }}</p>
+        }
+      </div>
+
+      <button
+        type="submit"
+        class="px-4 py-3 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+        [style.borderRadius]="'var(--button-radius)'"
+        [style.background]="'var(--brand-primary)'"
+        [disabled]="isProcessing()"
+      >
+        @if (isProcessing()) {
+          Processing payment...
+        } @else {
+          Pay {{ total() | storeCurrency }}
+        }
+      </button>
+
+      <div class="flex items-center justify-center gap-1.5 text-xs text-slate-400">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4">
+          <rect x="4" y="10" width="16" height="10" rx="2" />
+          <path d="M8 10V7a4 4 0 018 0v3" />
+        </svg>
+        Payments are encrypted and secure — test mode, no real charge is made
+      </div>
+    </form>
+
+    <div class="h-fit rounded-xl border border-slate-200 bg-white p-5">
+      <h2 class="mb-3 text-sm font-semibold text-slate-900">Order summary</h2>
+      <div class="flex flex-col divide-y divide-slate-100">
+        @for (item of cartService.cartItems(); track item.variantId) {
+          <div class="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+            <div class="h-12 w-12 shrink-0 overflow-hidden rounded-md bg-slate-100">
+              <img [src]="item.productImageUrl" [alt]="item.productTitle" class="h-full w-full object-cover" />
+            </div>
+            <div class="min-w-0 flex-1 text-sm">
+              <p class="truncate text-slate-800">{{ item.productTitle }}</p>
+              <p class="text-xs text-slate-500">{{ item.variantLabel }} &times; {{ item.quantity }}</p>
+            </div>
+            <span class="shrink-0 text-sm font-medium text-slate-900">{{ item.unitPrice * item.quantity | storeCurrency }}</span>
+          </div>
+        }
+      </div>
+      <div class="mt-4 space-y-1 border-t border-slate-200 pt-3 text-sm">
+        <div class="flex justify-between text-slate-600">
+          <span>Subtotal</span>
+          <span>{{ cartService.subtotal() | storeCurrency }}</span>
+        </div>
+        <div class="flex justify-between text-slate-600">
+          <span>Delivery fee</span>
+          <span>{{ deliveryFee() | storeCurrency }}</span>
+        </div>
+        <div class="flex justify-between font-semibold text-slate-900">
+          <span>Total</span>
+          <span>{{ total() | storeCurrency }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+} @else {
+  <app-empty-state title="Your cart is empty" message="Add something to your cart before checking out.">
+    <a
+      [routerLink]="['/store', tenant.slug, 'products']"
+      class="mt-2 px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90"
+      [style.borderRadius]="'var(--button-radius)'"
+      [style.background]="'var(--brand-primary)'"
+    >
+      Browse Products
+    </a>
+  </app-empty-state>
+}
