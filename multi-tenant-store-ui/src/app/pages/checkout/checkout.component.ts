@@ -8,7 +8,7 @@ import { OrderService } from '../../core/services/order.service';
 import { AddressLookupService } from '../../core/services/address-lookup.service';
 import { FulfillmentMethod } from '../../core/models/order.model';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
-import { FLAT_DELIVERY_FEE_BY_CURRENCY } from '../../core/mock-data/commerce-settings';
+import { FLAT_DELIVERY_FEE_BY_CURRENCY, FREE_DELIVERY_THRESHOLD_BY_CURRENCY } from '../../core/mock-data/commerce-settings';
 import { StoreCurrencyPipe } from '../../shared/pipes/store-currency.pipe';
 import { STRIPE_PUBLISHABLE_KEY } from '../../core/config/stripe.config';
 
@@ -29,6 +29,7 @@ export class CheckoutComponent implements AfterViewInit, OnDestroy {
 
   readonly tenant = this.tenantService.currentTenant()!;
   readonly flatDeliveryFee = FLAT_DELIVERY_FEE_BY_CURRENCY[this.tenant.currency.code] ?? 5;
+  readonly freeDeliveryThreshold = FREE_DELIVERY_THRESHOLD_BY_CURRENCY[this.tenant.currency.code] ?? 50;
 
   readonly customerName = signal('');
   readonly customerEmail = signal('');
@@ -54,7 +55,9 @@ export class CheckoutComponent implements AfterViewInit, OnDestroy {
   private elements: StripeElements | null = null;
   private paymentElement: StripePaymentElement | null = null;
 
-  readonly deliveryFee = computed(() => (this.fulfillmentMethod() === 'delivery' ? this.flatDeliveryFee : 0));
+  readonly deliveryFee = computed(() =>
+    this.fulfillmentMethod() !== 'delivery' || this.cartService.subtotal() >= this.freeDeliveryThreshold ? 0 : this.flatDeliveryFee
+  );
   readonly total = computed(() => this.cartService.subtotal() + this.deliveryFee());
 
   private readonly emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
