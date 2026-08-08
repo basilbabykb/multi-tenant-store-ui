@@ -1,4 +1,5 @@
 import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, computed, effect, inject, signal } from '@angular/core';
+import { CurrencyPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Stripe, StripeElements, StripePaymentElement, loadStripe } from '@stripe/stripe-js';
@@ -9,13 +10,12 @@ import { AddressLookupService } from '../../core/services/address-lookup.service
 import { FulfillmentMethod } from '../../core/models/order.model';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
 import { FLAT_DELIVERY_FEE_BY_CURRENCY } from '../../core/mock-data/commerce-settings';
-import { StoreCurrencyPipe } from '../../shared/pipes/store-currency.pipe';
 import { STRIPE_PUBLISHABLE_KEY } from '../../core/config/stripe.config';
 
 @Component({
   selector: 'app-checkout',
   standalone: true,
-  imports: [FormsModule, RouterLink, EmptyStateComponent, StoreCurrencyPipe],
+  imports: [FormsModule, RouterLink, EmptyStateComponent],
   templateUrl: './checkout.component.html'
 })
 export class CheckoutComponent implements AfterViewInit, OnDestroy {
@@ -29,6 +29,11 @@ export class CheckoutComponent implements AfterViewInit, OnDestroy {
 
   readonly tenant = this.tenantService.currentTenant()!;
   readonly flatDeliveryFee = FLAT_DELIVERY_FEE_BY_CURRENCY[this.tenant.currency.code] ?? 5;
+
+  // Stripe is always charged in the tenant's base currency, so every amount shown at checkout
+  // (item lines, totals, the pay button) must render in that same currency — never the shopper's
+  // display-currency selection — or the price shown would not match the price charged.
+  private readonly baseCurrencyPipe = new CurrencyPipe(this.tenant.currency.locale);
 
   readonly customerName = signal('');
   readonly customerEmail = signal('');
@@ -187,6 +192,10 @@ export class CheckoutComponent implements AfterViewInit, OnDestroy {
 
   private toStripeAmount(total: number): number {
     return Math.round(total * 100);
+  }
+
+  formatBase(amount: number): string | null {
+    return this.baseCurrencyPipe.transform(amount, this.tenant.currency.code, 'symbol', this.tenant.currency.digitsInfo);
   }
 
   private brandPrimaryHex(): string {
