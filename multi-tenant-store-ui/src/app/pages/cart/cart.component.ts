@@ -22,5 +22,5 @@ export class CartComponent {
 
   readonly amountToFreeDelivery = computed(() => Math.max(this.freeDeliveryThreshold - this.cartService.subtotal(), 0));
   readonly freeDeliveryProgress = computed(() => Math.min((this.cartService.subtotal() / this.freeDeliveryThreshold) * 100, 100));
-  readonly qualifiesForFreeDelivery = computed(() => this.amountToFreeDelivery() <= 0);
+  readonly qualifiesForFreeDelivery = computed(() => this.cartService.qualifiesForFreeDelivery(this.freeDeliveryThreshold));
 }
