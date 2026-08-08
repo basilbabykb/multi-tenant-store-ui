@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
@@ -61,7 +61,10 @@ export class ProductDetailComponent {
   readonly activeTab = signal<'description' | 'shipping'>('description');
 
   constructor() {
-    this.resetSelection();
+    effect(() => {
+      this.product();
+      this.resetSelection();
+    }, { allowSignalWrites: true });
   }
 
   private resetSelection(): void {
