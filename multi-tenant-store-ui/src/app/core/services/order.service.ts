@@ -48,8 +48,22 @@ export class OrderService {
   }
 
   private readOrders(tenantSlug: string): Order[] {
-    const raw = localStorage.getItem(this.storageKey(tenantSlug));
-    return raw ? (JSON.parse(raw) as Order[]) : [];
+    const key = this.storageKey(tenantSlug);
+    const raw = localStorage.getItem(key);
+    if (!raw) {
+      return [];
+    }
+    try {
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) {
+        localStorage.removeItem(key);
+        return [];
+      }
+      return parsed as Order[];
+    } catch {
+      localStorage.removeItem(key);
+      return [];
+    }
   }
 
   private writeOrders(tenantSlug: string, orders: Order[]): void {

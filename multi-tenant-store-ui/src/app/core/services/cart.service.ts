@@ -49,8 +49,22 @@ export class CartService {
   }
 
   private readFromStorage(tenantSlug: string): CartItem[] {
-    const raw = localStorage.getItem(this.storageKey(tenantSlug));
-    return raw ? (JSON.parse(raw) as CartItem[]) : [];
+    const key = this.storageKey(tenantSlug);
+    const raw = localStorage.getItem(key);
+    if (!raw) {
+      return [];
+    }
+    try {
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) {
+        localStorage.removeItem(key);
+        return [];
+      }
+      return parsed as CartItem[];
+    } catch {
+      localStorage.removeItem(key);
+      return [];
+    }
   }
 
   private persist(): void {
