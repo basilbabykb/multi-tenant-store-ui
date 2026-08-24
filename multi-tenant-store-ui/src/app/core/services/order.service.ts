@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { CartItem } from '../models/cart-item.model';
 import { FulfillmentMethod, Order } from '../models/order.model';
+import { readJsonArray } from '../../shared/utils/storage';
 
 export interface CreateOrderRequest {
   tenantId: string;
@@ -48,8 +49,7 @@ export class OrderService {
   }
 
   private readOrders(tenantSlug: string): Order[] {
-    const raw = localStorage.getItem(this.storageKey(tenantSlug));
-    return raw ? (JSON.parse(raw) as Order[]) : [];
+    return readJsonArray<Order>(this.storageKey(tenantSlug));
   }
 
   private writeOrders(tenantSlug: string, orders: Order[]): void {
