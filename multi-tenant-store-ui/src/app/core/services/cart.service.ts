@@ -1,5 +1,6 @@
 import { Injectable, computed, signal } from '@angular/core';
 import { CartItem } from '../models/cart-item.model';
+import { readJsonArray } from '../../shared/utils/storage';
 
 @Injectable({ providedIn: 'root' })
 export class CartService {
@@ -49,8 +50,7 @@ export class CartService {
   }
 
   private readFromStorage(tenantSlug: string): CartItem[] {
-    const raw = localStorage.getItem(this.storageKey(tenantSlug));
-    return raw ? (JSON.parse(raw) as CartItem[]) : [];
+    return readJsonArray<CartItem>(this.storageKey(tenantSlug));
   }
 
   private persist(): void {
