@@ -5,11 +5,12 @@ import { map } from 'rxjs';
 import { TenantService } from '../../core/services/tenant.service';
 import { OrderService } from '../../core/services/order.service';
 import { StoreCurrencyPipe } from '../../shared/pipes/store-currency.pipe';
+import { CurrencyByCodePipe } from '../../shared/pipes/currency-by-code.pipe';
 
 @Component({
   selector: 'app-order-confirmation',
   standalone: true,
-  imports: [RouterLink, StoreCurrencyPipe],
+  imports: [RouterLink, StoreCurrencyPipe, CurrencyByCodePipe],
   templateUrl: './order-confirmation.component.html'
 })
 export class OrderConfirmationComponent {

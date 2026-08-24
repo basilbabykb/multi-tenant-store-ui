@@ -27,6 +27,11 @@ export class CurrencyService {
     return (amount / from.perUsd) * to.perUsd;
   }
 
+  /** Currency metadata for a code (falls back to the first supported currency). */
+  currencyByCode(code: string): Currency {
+    return this.getByCode(code);
+  }
+
   private getByCode(code: string): Currency {
     return this.supportedCurrencies.find((currency) => currency.code === code) ?? this.supportedCurrencies[0];
   }

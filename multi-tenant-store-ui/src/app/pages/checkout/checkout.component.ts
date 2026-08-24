@@ -4,6 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { Stripe, StripeElements, StripePaymentElement, loadStripe } from '@stripe/stripe-js';
 import { TenantService } from '../../core/services/tenant.service';
 import { CartService } from '../../core/services/cart.service';
+import { CurrencyService } from '../../core/services/currency.service';
 import { OrderService } from '../../core/services/order.service';
 import { AddressLookupService } from '../../core/services/address-lookup.service';
 import { FulfillmentMethod } from '../../core/models/order.model';
@@ -26,6 +27,7 @@ export class CheckoutComponent implements AfterViewInit, OnDestroy {
   private readonly addressLookupService = inject(AddressLookupService);
   readonly tenantService = inject(TenantService);
   readonly cartService = inject(CartService);
+  readonly currencyService = inject(CurrencyService);
 
   readonly tenant = this.tenantService.currentTenant()!;
   readonly flatDeliveryFee = FLAT_DELIVERY_FEE_BY_CURRENCY[this.tenant.currency.code] ?? 5;
@@ -57,6 +59,10 @@ export class CheckoutComponent implements AfterViewInit, OnDestroy {
   readonly deliveryFee = computed(() => (this.fulfillmentMethod() === 'delivery' ? this.flatDeliveryFee : 0));
   readonly total = computed(() => this.cartService.subtotal() + this.deliveryFee());
 
+  // The amount actually charged/recorded must match what the shopper sees, which is rendered in the
+  // display currency picked from the header switcher. Convert the tenant-base total into that currency.
+  readonly payableTotal = computed(() => this.toSelectedCurrency(this.total()));
+
   private readonly emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   readonly emailInvalid = computed(() => !this.emailPattern.test(this.customerEmail().trim()));
 
@@ -70,13 +76,14 @@ export class CheckoutComponent implements AfterViewInit, OnDestroy {
   );
 
   constructor() {
-    // Keep Stripe's amount in sync whenever the delivery/collection toggle changes the total.
-    // Only once the element has actually mounted — calling update() on a not-yet-ready or
-    // errored Elements instance throws.
+    // Keep Stripe's amount and currency in sync whenever the delivery/collection toggle changes the
+    // total or the shopper switches the display currency in the header. Only once the element has
+    // actually mounted — calling update() on a not-yet-ready or errored Elements instance throws.
     effect(() => {
-      const amount = this.toStripeAmount(this.total());
+      const amount = this.toStripeAmount(this.payableTotal());
+      const currency = this.currencyService.selectedCurrency().code.toLowerCase();
       if (this.stripeReady()) {
-        this.elements?.update({ amount });
+        this.elements?.update({ amount, currency });
       }
     });
   }
@@ -94,8 +101,8 @@ export class CheckoutComponent implements AfterViewInit, OnDestroy {
 
       this.elements = this.stripe.elements({
         mode: 'payment',
-        amount: this.toStripeAmount(this.total()),
-        currency: this.tenant.currency.code.toLowerCase(),
+        amount: this.toStripeAmount(this.payableTotal()),
+        currency: this.currencyService.selectedCurrency().code.toLowerCase(),
         appearance: { variables: { colorPrimary: this.brandPrimaryHex() } }
       });
 
@@ -169,7 +176,9 @@ export class CheckoutComponent implements AfterViewInit, OnDestroy {
         customerPhone: this.customerPhone().trim(),
         customerAddress: this.fulfillmentMethod() === 'delivery' ? this.formatAddress() : 'Collection in store',
         fulfillmentMethod: this.fulfillmentMethod(),
-        deliveryFee: this.deliveryFee()
+        currency: this.currencyService.selectedCurrency().code,
+        subtotal: this.toSelectedCurrency(this.cartService.subtotal()),
+        deliveryFee: this.toSelectedCurrency(this.deliveryFee())
       });
 
       this.cartService.clear();
@@ -183,6 +192,11 @@ export class CheckoutComponent implements AfterViewInit, OnDestroy {
       .map((part) => part.trim())
       .filter(Boolean)
       .join(', ');
+  }
+
+  /** Converts a tenant-base amount into the shopper's selected display currency (mock rates). */
+  private toSelectedCurrency(baseAmount: number): number {
+    return this.currencyService.convert(baseAmount, this.tenant.currency.code);
   }
 
   private toStripeAmount(total: number): number {
