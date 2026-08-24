@@ -11,6 +11,10 @@ export interface CreateOrderRequest {
   customerPhone: string;
   customerAddress: string;
   fulfillmentMethod: FulfillmentMethod;
+  /** ISO code of the currency the customer was shown and charged in. */
+  currency: string;
+  /** Subtotal and delivery fee already expressed in `currency` (not the tenant base currency). */
+  subtotal: number;
   deliveryFee: number;
 }
 
@@ -18,7 +22,6 @@ export interface CreateOrderRequest {
 export class OrderService {
   createOrder(request: CreateOrderRequest): Order {
     const orders = this.readOrders(request.tenantSlug);
-    const subtotal = request.items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
     const sequence = orders.length + 1;
     const tenantPrefix = request.tenantSlug.split('-')[0].toUpperCase();
 
@@ -32,9 +35,10 @@ export class OrderService {
       customerPhone: request.customerPhone,
       customerAddress: request.customerAddress,
       fulfillmentMethod: request.fulfillmentMethod,
+      currency: request.currency,
       deliveryFee: request.deliveryFee,
-      subtotal,
-      total: subtotal + request.deliveryFee,
+      subtotal: request.subtotal,
+      total: request.subtotal + request.deliveryFee,
       status: 'Pending',
       createdAt: new Date().toISOString()
     };

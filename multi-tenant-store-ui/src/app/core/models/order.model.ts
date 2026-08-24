@@ -13,6 +13,8 @@ export interface Order {
   customerPhone: string;
   customerAddress: string;
   fulfillmentMethod: FulfillmentMethod;
+  /** ISO code of the currency the customer was shown, charged, and recorded in. */
+  currency: string;
   deliveryFee: number;
   subtotal: number;
   total: number;

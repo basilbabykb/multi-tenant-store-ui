@@ -35,15 +35,15 @@
     <div class="space-y-1 text-left text-sm text-slate-600">
       <div class="flex justify-between">
         <span>Subtotal</span>
-        <span>{{ order.subtotal | storeCurrency }}</span>
+        <span>{{ order.subtotal | currencyByCode: order.currency }}</span>
       </div>
       <div class="flex justify-between">
         <span>{{ order.fulfillmentMethod === 'delivery' ? 'Delivery fee' : 'Collection' }}</span>
-        <span>{{ order.deliveryFee | storeCurrency }}</span>
+        <span>{{ order.deliveryFee | currencyByCode: order.currency }}</span>
       </div>
       <div class="flex justify-between font-semibold text-slate-900">
         <span>Total paid</span>
-        <span>{{ order.total | storeCurrency }}</span>
+        <span>{{ order.total | currencyByCode: order.currency }}</span>
       </div>
     </div>
 
