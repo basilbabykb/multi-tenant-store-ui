@@ -1,3 +1,4 @@
+import { CurrencyPipe } from '@angular/common';
 import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, computed, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -9,13 +10,12 @@ import { AddressLookupService } from '../../core/services/address-lookup.service
 import { FulfillmentMethod } from '../../core/models/order.model';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
 import { FLAT_DELIVERY_FEE_BY_CURRENCY } from '../../core/mock-data/commerce-settings';
-import { StoreCurrencyPipe } from '../../shared/pipes/store-currency.pipe';
 import { STRIPE_PUBLISHABLE_KEY } from '../../core/config/stripe.config';
 
 @Component({
   selector: 'app-checkout',
   standalone: true,
-  imports: [FormsModule, RouterLink, EmptyStateComponent, StoreCurrencyPipe],
+  imports: [FormsModule, RouterLink, EmptyStateComponent],
   templateUrl: './checkout.component.html'
 })
 export class CheckoutComponent implements AfterViewInit, OnDestroy {
@@ -29,6 +29,11 @@ export class CheckoutComponent implements AfterViewInit, OnDestroy {
 
   readonly tenant = this.tenantService.currentTenant()!;
   readonly flatDeliveryFee = FLAT_DELIVERY_FEE_BY_CURRENCY[this.tenant.currency.code] ?? 5;
+
+  // Checkout intentionally bypasses the header currency switcher: the amount is charged in the
+  // tenant's base currency (see the Stripe setup below), so the CTA and summary must render in that
+  // same base currency — otherwise the displayed "Pay X" would disagree with the actual charge.
+  private readonly baseCurrencyPipe = new CurrencyPipe(this.tenant.currency.locale);
 
   readonly customerName = signal('');
   readonly customerEmail = signal('');
@@ -183,6 +188,11 @@ export class CheckoutComponent implements AfterViewInit, OnDestroy {
       .map((part) => part.trim())
       .filter(Boolean)
       .join(', ');
+  }
+
+  /** Formats an amount in the tenant's base currency — the currency the order is actually charged in. */
+  formatBase(amount: number): string | null {
+    return this.baseCurrencyPipe.transform(amount, this.tenant.currency.code, 'symbol', this.tenant.currency.digitsInfo);
   }
 
   private toStripeAmount(total: number): number {
