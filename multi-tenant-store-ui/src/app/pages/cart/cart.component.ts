@@ -5,7 +5,7 @@ import { CartService } from '../../core/services/cart.service';
 import { QuantityStepperComponent } from '../../shared/components/quantity-stepper/quantity-stepper.component';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
 import { StoreCurrencyPipe } from '../../shared/pipes/store-currency.pipe';
-import { FREE_DELIVERY_THRESHOLD_BY_CURRENCY } from '../../core/mock-data/commerce-settings';
+import { FREE_DELIVERY_THRESHOLD_BY_CURRENCY, qualifiesForFreeDelivery } from '../../core/mock-data/commerce-settings';
 
 @Component({
   selector: 'app-cart',
@@ -22,5 +22,7 @@ export class CartComponent {
 
   readonly amountToFreeDelivery = computed(() => Math.max(this.freeDeliveryThreshold - this.cartService.subtotal(), 0));
   readonly freeDeliveryProgress = computed(() => Math.min((this.cartService.subtotal() / this.freeDeliveryThreshold) * 100, 100));
-  readonly qualifiesForFreeDelivery = computed(() => this.amountToFreeDelivery() <= 0);
+  readonly qualifiesForFreeDelivery = computed(() =>
+    qualifiesForFreeDelivery(this.tenant.currency.code, this.cartService.subtotal())
+  );
 }

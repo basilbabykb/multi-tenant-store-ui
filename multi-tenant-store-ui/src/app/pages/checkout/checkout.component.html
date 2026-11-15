@@ -82,7 +82,13 @@
             </svg>
             <div>
               <p class="text-sm font-semibold text-slate-900">Delivery</p>
-              <p class="text-xs text-slate-500">Flat fee: {{ flatDeliveryFee | storeCurrency }}</p>
+              <p class="text-xs text-slate-500">
+                @if (freeDeliveryUnlocked()) {
+                  Free delivery unlocked
+                } @else {
+                  Flat fee: {{ flatDeliveryFee | storeCurrency }}
+                }
+              </p>
             </div>
           </button>
 
