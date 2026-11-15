@@ -10,3 +10,10 @@ export const FLAT_DELIVERY_FEE_BY_CURRENCY: Record<string, number> = {
   INR: 150,
   GBP: 3.99
 };
+
+/** Shared by the cart and checkout pages so the promised free-delivery threshold is always honored. */
+export function resolveDeliveryFee(currencyCode: string, subtotal: number): number {
+  const threshold = FREE_DELIVERY_THRESHOLD_BY_CURRENCY[currencyCode] ?? 50;
+  const flatFee = FLAT_DELIVERY_FEE_BY_CURRENCY[currencyCode] ?? 5;
+  return subtotal >= threshold ? 0 : flatFee;
+}
