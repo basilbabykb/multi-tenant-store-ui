@@ -10,6 +10,11 @@ export class CartService {
   readonly itemCount = computed(() => this.items().reduce((sum, item) => sum + item.quantity, 0));
   readonly subtotal = computed(() => this.items().reduce((sum, item) => sum + item.unitPrice * item.quantity, 0));
 
+  /** Whether the cart's current subtotal meets the given free-delivery threshold, shared by the cart and checkout pages. */
+  qualifiesForFreeDelivery(threshold: number): boolean {
+    return this.subtotal() >= threshold;
+  }
+
   /** Switches the cart's storage scope to the given tenant, isolating it from every other tenant's cart. */
   loadForTenant(tenantSlug: string): void {
     if (this.tenantSlug === tenantSlug) {
