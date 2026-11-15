@@ -1,3 +1,4 @@
+import { CurrencyPipe } from '@angular/common';
 import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, computed, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -9,13 +10,12 @@ import { AddressLookupService } from '../../core/services/address-lookup.service
 import { FulfillmentMethod } from '../../core/models/order.model';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
 import { FLAT_DELIVERY_FEE_BY_CURRENCY } from '../../core/mock-data/commerce-settings';
-import { StoreCurrencyPipe } from '../../shared/pipes/store-currency.pipe';
 import { STRIPE_PUBLISHABLE_KEY } from '../../core/config/stripe.config';
 
 @Component({
   selector: 'app-checkout',
   standalone: true,
-  imports: [FormsModule, RouterLink, EmptyStateComponent, StoreCurrencyPipe],
+  imports: [FormsModule, RouterLink, EmptyStateComponent],
   templateUrl: './checkout.component.html'
 })
 export class CheckoutComponent implements AfterViewInit, OnDestroy {
@@ -183,6 +183,17 @@ export class CheckoutComponent implements AfterViewInit, OnDestroy {
       .map((part) => part.trim())
       .filter(Boolean)
       .join(', ');
+  }
+
+  private readonly baseCurrencyPipe = new CurrencyPipe(this.tenant.currency.locale);
+
+  /**
+   * Formats an amount in the tenant's base currency — the same currency Stripe is charged in.
+   * Checkout deliberately ignores the header currency switcher so the displayed "Pay" amount,
+   * the PaymentElement, and the persisted order never diverge by the FX factor.
+   */
+  formatBaseCurrency(amount: number): string {
+    return this.baseCurrencyPipe.transform(amount, this.tenant.currency.code, 'symbol', this.tenant.currency.digitsInfo) ?? '';
   }
 
   private toStripeAmount(total: number): number {
