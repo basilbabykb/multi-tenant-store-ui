@@ -1,3 +1,4 @@
+import { CurrencyPipe } from '@angular/common';
 import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, computed, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -9,13 +10,12 @@ import { AddressLookupService } from '../../core/services/address-lookup.service
 import { FulfillmentMethod } from '../../core/models/order.model';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
 import { FLAT_DELIVERY_FEE_BY_CURRENCY } from '../../core/mock-data/commerce-settings';
-import { StoreCurrencyPipe } from '../../shared/pipes/store-currency.pipe';
 import { STRIPE_PUBLISHABLE_KEY } from '../../core/config/stripe.config';
 
 @Component({
   selector: 'app-checkout',
   standalone: true,
-  imports: [FormsModule, RouterLink, EmptyStateComponent, StoreCurrencyPipe],
+  imports: [FormsModule, RouterLink, EmptyStateComponent],
   templateUrl: './checkout.component.html'
 })
 export class CheckoutComponent implements AfterViewInit, OnDestroy {
@@ -183,6 +183,19 @@ export class CheckoutComponent implements AfterViewInit, OnDestroy {
       .map((part) => part.trim())
       .filter(Boolean)
       .join(', ');
+  }
+
+  /**
+   * Formats an amount in the tenant's base currency — the currency Stripe is actually charged in.
+   * Deliberately does NOT convert into the shopper's selected header currency (unlike StoreCurrencyPipe),
+   * so the quoted "Pay" amount and order totals always match the figure sent to Stripe.
+   */
+  formatBaseCurrency(amount: number | null | undefined): string | null {
+    if (amount == null) {
+      return null;
+    }
+    const { locale, code, digitsInfo } = this.tenant.currency;
+    return new CurrencyPipe(locale).transform(amount, code, 'symbol', digitsInfo);
   }
 
   private toStripeAmount(total: number): number {
