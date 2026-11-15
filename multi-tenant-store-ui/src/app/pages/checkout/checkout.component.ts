@@ -4,6 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { Stripe, StripeElements, StripePaymentElement, loadStripe } from '@stripe/stripe-js';
 import { TenantService } from '../../core/services/tenant.service';
 import { CartService } from '../../core/services/cart.service';
+import { CurrencyService } from '../../core/services/currency.service';
 import { OrderService } from '../../core/services/order.service';
 import { AddressLookupService } from '../../core/services/address-lookup.service';
 import { FulfillmentMethod } from '../../core/models/order.model';
@@ -26,6 +27,7 @@ export class CheckoutComponent implements AfterViewInit, OnDestroy {
   private readonly addressLookupService = inject(AddressLookupService);
   readonly tenantService = inject(TenantService);
   readonly cartService = inject(CartService);
+  readonly currencyService = inject(CurrencyService);
 
   readonly tenant = this.tenantService.currentTenant()!;
   readonly flatDeliveryFee = FLAT_DELIVERY_FEE_BY_CURRENCY[this.tenant.currency.code] ?? 5;
@@ -57,6 +59,11 @@ export class CheckoutComponent implements AfterViewInit, OnDestroy {
   readonly deliveryFee = computed(() => (this.fulfillmentMethod() === 'delivery' ? this.flatDeliveryFee : 0));
   readonly total = computed(() => this.cartService.subtotal() + this.deliveryFee());
 
+  // Stripe must charge whatever currency/amount the shopper is actually shown (the storeCurrency-piped
+  // total), never the un-converted tenant base total — otherwise the charge silently mismatches the display.
+  readonly chargeCurrency = computed(() => this.currencyService.selectedCurrency());
+  readonly chargeAmount = computed(() => this.currencyService.convert(this.total(), this.tenant.currency.code));
+
   private readonly emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   readonly emailInvalid = computed(() => !this.emailPattern.test(this.customerEmail().trim()));
 
@@ -70,13 +77,14 @@ export class CheckoutComponent implements AfterViewInit, OnDestroy {
   );
 
   constructor() {
-    // Keep Stripe's amount in sync whenever the delivery/collection toggle changes the total.
-    // Only once the element has actually mounted — calling update() on a not-yet-ready or
-    // errored Elements instance throws.
+    // Keep Stripe's amount/currency in sync whenever the total or the shopper's selected display
+    // currency changes. Only once the element has actually mounted — calling update() on a
+    // not-yet-ready or errored Elements instance throws.
     effect(() => {
-      const amount = this.toStripeAmount(this.total());
+      const amount = this.toStripeAmount(this.chargeAmount());
+      const currency = this.chargeCurrency().code.toLowerCase();
       if (this.stripeReady()) {
-        this.elements?.update({ amount });
+        this.elements?.update({ amount, currency });
       }
     });
   }
@@ -94,8 +102,8 @@ export class CheckoutComponent implements AfterViewInit, OnDestroy {
 
       this.elements = this.stripe.elements({
         mode: 'payment',
-        amount: this.toStripeAmount(this.total()),
-        currency: this.tenant.currency.code.toLowerCase(),
+        amount: this.toStripeAmount(this.chargeAmount()),
+        currency: this.chargeCurrency().code.toLowerCase(),
         appearance: { variables: { colorPrimary: this.brandPrimaryHex() } }
       });
 
