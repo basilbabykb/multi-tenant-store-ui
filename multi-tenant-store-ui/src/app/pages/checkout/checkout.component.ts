@@ -9,13 +9,14 @@ import { AddressLookupService } from '../../core/services/address-lookup.service
 import { FulfillmentMethod } from '../../core/models/order.model';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
 import { FLAT_DELIVERY_FEE_BY_CURRENCY } from '../../core/mock-data/commerce-settings';
-import { StoreCurrencyPipe } from '../../shared/pipes/store-currency.pipe';
+import { BaseCurrencyPipe } from '../../shared/pipes/base-currency.pipe';
+import { CurrencyService } from '../../core/services/currency.service';
 import { STRIPE_PUBLISHABLE_KEY } from '../../core/config/stripe.config';
 
 @Component({
   selector: 'app-checkout',
   standalone: true,
-  imports: [FormsModule, RouterLink, EmptyStateComponent, StoreCurrencyPipe],
+  imports: [FormsModule, RouterLink, EmptyStateComponent, BaseCurrencyPipe],
   templateUrl: './checkout.component.html'
 })
 export class CheckoutComponent implements AfterViewInit, OnDestroy {
@@ -26,9 +27,16 @@ export class CheckoutComponent implements AfterViewInit, OnDestroy {
   private readonly addressLookupService = inject(AddressLookupService);
   readonly tenantService = inject(TenantService);
   readonly cartService = inject(CartService);
+  readonly currencyService = inject(CurrencyService);
 
   readonly tenant = this.tenantService.currentTenant()!;
   readonly flatDeliveryFee = FLAT_DELIVERY_FEE_BY_CURRENCY[this.tenant.currency.code] ?? 5;
+
+  // Checkout amounts are pinned to the tenant's base currency (what Stripe actually charges),
+  // so flag when the shopper's chosen display currency differs to explain the switch.
+  readonly displayCurrencyDiffers = computed(
+    () => this.currencyService.selectedCurrency().code !== this.tenant.currency.code
+  );
 
   readonly customerName = signal('');
   readonly customerEmail = signal('');

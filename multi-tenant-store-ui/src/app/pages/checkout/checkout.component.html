@@ -82,7 +82,7 @@
             </svg>
             <div>
               <p class="text-sm font-semibold text-slate-900">Delivery</p>
-              <p class="text-xs text-slate-500">Flat fee: {{ flatDeliveryFee | storeCurrency }}</p>
+              <p class="text-xs text-slate-500">Flat fee: {{ flatDeliveryFee | baseCurrency }}</p>
             </div>
           </button>
 
@@ -231,7 +231,7 @@
         @if (isProcessing()) {
           Processing payment...
         } @else {
-          Pay {{ total() | storeCurrency }}
+          Pay {{ total() | baseCurrency }}
         }
       </button>
 
@@ -256,23 +256,26 @@
               <p class="truncate text-slate-800">{{ item.productTitle }}</p>
               <p class="text-xs text-slate-500">{{ item.variantLabel }} &times; {{ item.quantity }}</p>
             </div>
-            <span class="shrink-0 text-sm font-medium text-slate-900">{{ item.unitPrice * item.quantity | storeCurrency }}</span>
+            <span class="shrink-0 text-sm font-medium text-slate-900">{{ item.unitPrice * item.quantity | baseCurrency }}</span>
           </div>
         }
       </div>
       <div class="mt-4 space-y-1 border-t border-slate-200 pt-3 text-sm">
         <div class="flex justify-between text-slate-600">
           <span>Subtotal</span>
-          <span>{{ cartService.subtotal() | storeCurrency }}</span>
+          <span>{{ cartService.subtotal() | baseCurrency }}</span>
         </div>
         <div class="flex justify-between text-slate-600">
           <span>Delivery fee</span>
-          <span>{{ deliveryFee() | storeCurrency }}</span>
+          <span>{{ deliveryFee() | baseCurrency }}</span>
         </div>
         <div class="flex justify-between font-semibold text-slate-900">
           <span>Total</span>
-          <span>{{ total() | storeCurrency }}</span>
+          <span>{{ total() | baseCurrency }}</span>
         </div>
+        @if (displayCurrencyDiffers()) {
+          <p class="pt-1 text-right text-xs text-slate-400">Charged in {{ tenant.currency.code }}</p>
+        }
       </div>
     </div>
   </div>
