@@ -82,7 +82,7 @@
             </svg>
             <div>
               <p class="text-sm font-semibold text-slate-900">Delivery</p>
-              <p class="text-xs text-slate-500">Flat fee: {{ flatDeliveryFee | storeCurrency }}</p>
+              <p class="text-xs text-slate-500">Flat fee: {{ formatBase(flatDeliveryFee) }}</p>
             </div>
           </button>
 
@@ -231,7 +231,7 @@
         @if (isProcessing()) {
           Processing payment...
         } @else {
-          Pay {{ total() | storeCurrency }}
+          Pay {{ formatBase(total()) }}
         }
       </button>
 
@@ -256,22 +256,22 @@
               <p class="truncate text-slate-800">{{ item.productTitle }}</p>
               <p class="text-xs text-slate-500">{{ item.variantLabel }} &times; {{ item.quantity }}</p>
             </div>
-            <span class="shrink-0 text-sm font-medium text-slate-900">{{ item.unitPrice * item.quantity | storeCurrency }}</span>
+            <span class="shrink-0 text-sm font-medium text-slate-900">{{ formatBase(item.unitPrice * item.quantity) }}</span>
           </div>
         }
       </div>
       <div class="mt-4 space-y-1 border-t border-slate-200 pt-3 text-sm">
         <div class="flex justify-between text-slate-600">
           <span>Subtotal</span>
-          <span>{{ cartService.subtotal() | storeCurrency }}</span>
+          <span>{{ formatBase(cartService.subtotal()) }}</span>
         </div>
         <div class="flex justify-between text-slate-600">
           <span>Delivery fee</span>
-          <span>{{ deliveryFee() | storeCurrency }}</span>
+          <span>{{ formatBase(deliveryFee()) }}</span>
         </div>
         <div class="flex justify-between font-semibold text-slate-900">
           <span>Total</span>
-          <span>{{ total() | storeCurrency }}</span>
+          <span>{{ formatBase(total()) }}</span>
         </div>
       </div>
     </div>
